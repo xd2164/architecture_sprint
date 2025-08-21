@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedagogical Controller Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .workflow-section {
+            padding: 40px;
+            background: #f8fafc;
+        }
+
+        .workflow-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #1f2937;
+        }
+
+        .workflow-stages {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stage {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stage:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .stage.teal { background: linear-gradient(135deg, #14B8A6 0%, #0D9488 100%); color: white; }
+        .stage.blue { background: linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%); color: white; }
+        .stage.purple { background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%); color: white; }
+        .stage.orange { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); color: white; }
+        .stage.red { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: white; }
+        .stage.green { background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: white; }
+
+        .stage h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .stage p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .innovation-boxes {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .innovation {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            border: 3px solid #8B5CF6;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            color: #8B5CF6;
+            transition: all 0.3s ease;
+        }
+
+        .innovation:hover {
+            background: #8B5CF6;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .supporting-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .layer {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .layer.cognitive { background: linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%); }
+        .layer.emotional { background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); }
+
+        .layer h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .components-section {
+            padding: 40px;
+            background: white;
+        }
+
+        .components-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #1f2937;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .component-group {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #10B981;
+        }
+
+        .component-group h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .component-list {
+            list-style: none;
+        }
+
+        .component-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+
+        .component-list li:last-child {
+            border-bottom: none;
+        }
+
+        .component-list li.innovation {
+            color: #8B5CF6;
+            font-weight: 600;
+        }
+
+        .component-list li.innovation::before {
+            content: "🟣 ";
+            margin-right: 8px;
+        }
+
+        .component-list li::before {
+            content: "• ";
+            margin-right: 8px;
+            color: #6B7280;
+        }
+
+        .tech-stack {
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .tech-stack h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .tech-category {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .tech-category h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #F59E0B;
+        }
+
+        .tech-list {
+            list-style: none;
+        }
+
+        .tech-list li {
+            padding: 5px 0;
+            color: #e5e7eb;
+        }
+
+        .tech-list li::before {
+            content: "▸ ";
+            color: #10B981;
+            margin-right: 8px;
+        }
+
+        .legend {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .legend h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #1f2937;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+        }
+
+        .legend-item span {
+            color: #1f2937;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 12px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .color-teal { background: #14B8A6; }
+        .color-blue { background: #3B82F6; }
+        .color-purple { background: #8B5CF6; }
+        .color-orange { background: #F59E0B; }
+        .color-red { background: #EF4444; }
+        .color-green { background: #10B981; }
+
+        @media (max-width: 768px) {
+            .workflow-stages {
+                flex-direction: column;
+            }
+            
+            .innovation-boxes {
+                flex-direction: column;
+            }
+            
+            .components-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tech-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .arrow {
+            position: absolute;
+            top: 50%;
+            right: -10px;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid #6B7280;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+        }
+
+        .stage:last-child .arrow {
+            display: none;
+        }
+
+        .mapping-section {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-radius: 15px;
+            border: 2px solid #10B981;
+        }
+
+        .mapping-section h3 {
+            color: #065f46;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .mapping-section p {
+            color: #047857;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Pedagogical Controller Architecture</h1>
+            <p>Intelligent Adaptive Teaching System for Personalized Education</p>
+        </div>
+
+        <div class="workflow-section">
+            <h2 class="workflow-title">🔄 Pedagogical Control Workflow</h2>
+            
+            <div class="mapping-section">
+                <h3>🔄 Pedagogical Stage Mapping</h3>
+                <p>
+                    <strong>A</strong> → Student State Analysis | 
+                    <strong>B</strong> → Strategy Selection | 
+                    <strong>C</strong> → Expert Pattern Recognition | 
+                    <strong>D</strong> → Adaptive Execution | 
+                    <strong>E</strong> → Learning Assessment | 
+                    <strong>F</strong> → Feedback Integration
+                </p>
+            </div>
+            
+            <div class="workflow-stages">
+                <div class="stage teal" onclick="showDetails('student-analysis')">
+                    <h3>A: Student State Analysis</h3>
+                    <p>Cognitive, emotional, engagement tracking</p>
+                    <div class="arrow"></div>
+                </div>
+                
+                <div class="stage blue" onclick="showDetails('strategy-selection')">
+                    <h3>B: Strategy Selection</h3>
+                    <p>Pedagogical strategy optimization</p>
+                    <div class="arrow"></div>
+                </div>
+                
+                <div class="stage purple" onclick="showDetails('pattern-recognition')">
+                    <h3>C: Expert Pattern Recognition</h3>
+                    <p>Master teacher pattern extraction</p>
+                    <div class="arrow"></div>
+                </div>
+                
+                <div class="stage orange" onclick="showDetails('adaptive-execution')">
+                    <h3>D: Adaptive Execution</h3>
+                    <p>Dynamic strategy implementation</p>
+                    <div class="arrow"></div>
+                </div>
+                
+                <div class="stage red" onclick="showDetails('learning-assessment')">
+                    <h3>E: Learning Assessment</h3>
+                    <p>Real-time learning outcome evaluation</p>
+                    <div class="arrow"></div>
+                </div>
+                
+                <div class="stage green" onclick="showDetails('feedback-integration')">
+                    <h3>F: Feedback Integration</h3>
+                    <p>Continuous improvement loop</p>
+                </div>
+            </div>
+
+            <div class="innovation-boxes">
+                <div class="innovation">Real-time Adaptation 🟣</div>
+                <div class="innovation">Emotional Intelligence 🟣</div>
+                <div class="innovation">Expert Pattern Learning 🟣</div>
+                <div class="innovation">Metacognitive Awareness 🟣</div>
+                <div class="innovation">Personalized Scaffolding 🟣</div>
+            </div>
+
+            <div class="supporting-layers">
+                <div class="layer cognitive">
+                    <h3>🧠 Cognitive Science Foundation</h3>
+                    <p>Learning theory, cognitive load, metacognition, spaced repetition</p>
+                </div>
+                
+                <div class="layer emotional">
+                    <h3>💝 Emotional Intelligence Engine</h3>
+                    <p>Affective computing, motivation tracking, growth mindset reinforcement</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="components-section">
+            <h2 class="components-title">🔧 Pedagogical Components & Technologies</h2>
+            
+            <div class="components-grid">
+                <div class="component-group">
+                    <h3>A: Student State Analysis</h3>
+                    <ul class="component-list">
+                        <li>Cognitive State Recognition</li>
+                        <li>Emotional State Detection</li>
+                        <li class="innovation">Engagement Level Monitoring</li>
+                        <li>Learning Style Identification</li>
+                    </ul>
+                </div>
+
+                <div class="component-group">
+                    <h3>B: Strategy Selection</h3>
+                    <ul class="component-list">
+                        <li>Pedagogical Strategy Database</li>
+                        <li class="innovation">Context-Aware Selection</li>
+                        <li>Strategy Effectiveness Prediction</li>
+                        <li>Multi-Strategy Sequencing</li>
+                    </ul>
+                </div>
+
+                <div class="component-group">
+                    <h3>C: Expert Pattern Recognition</h3>
+                    <ul class="component-list">
+                        <li>Master Teacher Pattern Extraction</li>
+                        <li class="innovation">Cross-Domain Strategy Transfer</li>
+                        <li>Pattern Effectiveness Analysis</li>
+                        <li>Expert Knowledge Encoding</li>
+                    </ul>
+                </div>
+
+                <div class="component-group">
+                    <h3>D: Adaptive Execution</h3>
+                    <ul class="component-list">
+                        <li>Dynamic Strategy Implementation</li>
+                        <li class="innovation">Real-time Strategy Adjustment</li>
+                        <li>Scaffolding Intelligence</li>
+                        <li>Intervention Timing Optimization</li>
+                    </ul>
+                </div>
+
+                <div class="component-group">
+                    <h3>E: Learning Assessment</h3>
+                    <ul class="component-list">
+                        <li>Multi-Dimensional Assessment</li>
+                        <li class="innovation">Learning Progress Prediction</li>
+                        <li>Concept Mastery Tracking</li>
+                        <li>Metacognitive Development</li>
+                    </ul>
+                </div>
+
+                <div class="component-group">
+                    <h3>F: Feedback Integration</h3>
+                    <ul class="component-list">
+                        <li>Continuous Learning Loop</li>
+                        <li class="innovation">System Self-Improvement</li>
+                        <li>Strategy Effectiveness Feedback</li>
+                        <li>Personalization Refinement</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tech-stack">
+            <h2>🚀 Technology Stack</h2>
+            
+            <div class="tech-grid">
+                <div class="tech-category">
+                    <h3>AI/ML Core</h3>
+                    <ul class="tech-list">
+                        <li>Natural Language Processing</li>
+                        <li>Computer Vision (facial expressions)</li>
+                        <li>Reinforcement Learning</li>
+                        <li>Neural Networks</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>Educational Psychology</h3>
+                    <ul class="tech-list">
+                        <li>Cognitive Load Theory</li>
+                        <li>Metacognition Models</li>
+                        <li>Learning Style Theories</li>
+                        <li>Motivation Psychology</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>Data & Analytics</h3>
+                    <ul class="tech-list">
+                        <li>Real-time Data Processing</li>
+                        <li>Learning Analytics</li>
+                        <li>Predictive Modeling</li>
+                        <li>Behavioral Pattern Analysis</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>Platform Infrastructure</h3>
+                    <ul class="tech-list">
+                        <li>Microservices Architecture</li>
+                        <li>Real-time Communication</li>
+                        <li>Scalable Cloud Infrastructure</li>
+                        <li>Privacy-Preserving AI</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="legend">
+                <h3>📋 Legend & Color Coding</h3>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <div class="legend-color color-teal"></div>
+                        <span><strong>A: Student Analysis</strong> - Cognitive & Emotional State</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color color-blue"></div>
+                        <span><strong>B: Strategy Selection</strong> - Pedagogical Optimization</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color color-purple"></div>
+                        <span><strong>C: Pattern Recognition</strong> - Expert Knowledge</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color color-orange"></div>
+                        <span><strong>D: Adaptive Execution</strong> - Dynamic Implementation</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color color-red"></div>
+                        <span><strong>E: Learning Assessment</strong> - Progress Evaluation</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color color-green"></div>
+                        <span><strong>F: Feedback Integration</strong> - Continuous Improvement</span>
+                    </div>
+                    <div class="legend-item" style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);">
+                        <span style="color: #8B5CF6; font-weight: 700; font-size: 1rem;">🟣 Innovation Component - Advanced Pedagogical Features</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDetails(stage) {
+            const details = {
+                'student-analysis': {
+                    title: 'A: Student State Analysis',
+                    description: 'Comprehensive analysis of student cognitive, emotional, and engagement states using multi-modal data.',
+                    features: ['Cognitive State Recognition', 'Emotional State Detection', 'Engagement Level Monitoring', 'Learning Style Identification']
+                },
+                'strategy-selection': {
+                    title: 'B: Strategy Selection',
+                    description: 'AI-powered selection of optimal pedagogical strategies based on student state and learning objectives.',
+                    features: ['Pedagogical Strategy Database', 'Context-Aware Selection', 'Strategy Effectiveness Prediction', 'Multi-Strategy Sequencing']
+                },
+                'pattern-recognition': {
+                    title: 'C: Expert Pattern Recognition',
+                    description: 'Extraction and application of master teacher patterns and successful pedagogical approaches.',
+                    features: ['Master Teacher Pattern Extraction', 'Cross-Domain Strategy Transfer', 'Pattern Effectiveness Analysis', 'Expert Knowledge Encoding']
+                },
+                'adaptive-execution': {
+                    title: 'D: Adaptive Execution',
+                    description: 'Dynamic implementation and real-time adjustment of pedagogical strategies based on student responses.',
+                    features: ['Dynamic Strategy Implementation', 'Real-time Strategy Adjustment', 'Scaffolding Intelligence', 'Intervention Timing Optimization']
+                },
+                'learning-assessment': {
+                    title: 'E: Learning Assessment',
+                    description: 'Comprehensive evaluation of learning outcomes and progress across multiple dimensions.',
+                    features: ['Multi-Dimensional Assessment', 'Learning Progress Prediction', 'Concept Mastery Tracking', 'Metacognitive Development']
+                },
+                'feedback-integration': {
+                    title: 'F: Feedback Integration',
+                    description: 'Continuous improvement loop that refines the system based on learning outcomes and effectiveness.',
+                    features: ['Continuous Learning Loop', 'System Self-Improvement', 'Strategy Effectiveness Feedback', 'Personalization Refinement']
+                }
+            };
+
+            const stageInfo = details[stage];
+            if (stageInfo) {
+                alert(`${stageInfo.title}\n\n${stageInfo.description}\n\nKey Features:\n${stageInfo.features.map(f => '• ' + f).join('\n')}`);
+            }
+        }
+
+        // Add interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to innovation boxes
+            const innovations = document.querySelectorAll('.innovation');
+            innovations.forEach(box => {
+                box.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.05)';
+                });
+                box.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+
+            // Add click effects to stages
+            const stages = document.querySelectorAll('.stage');
+            stages.forEach(stage => {
+                stage.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-5px)';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

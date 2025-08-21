@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benchmark-as-a-Service (BaaS) Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .workflow-section {
+            padding: 40px;
+            background: #f8fafc;
+        }
+
+        .workflow-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #1f2937;
+        }
+
+        .workflow-stages {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stage {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stage:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .stage.blue { background: linear-gradient(135deg, #3B82F6 0%, #1E40AF 100%); color: white; }
+        .stage.green { background: linear-gradient(135deg, #10B981 0%, #059669 100%); color: white; }
+        .stage.orange { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); color: white; }
+        .stage.red { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: white; }
+        .stage.purple { background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%); color: white; }
+
+        .stage h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .stage p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .innovation-boxes {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .innovation {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            border: 3px solid #8B5CF6;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            color: #8B5CF6;
+            transition: all 0.3s ease;
+        }
+
+        .innovation:hover {
+            background: #8B5CF6;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .supporting-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .layer {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .layer.human { background: linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%); }
+        .layer.platform { background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%); color: white; }
+
+        .layer h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .components-section {
+            padding: 40px;
+            background: white;
+        }
+
+        .components-title {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #1f2937;
+        }
+
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .component-group {
+            background: #f8fafc;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #3B82F6;
+        }
+
+        .component-group h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1f2937;
+        }
+
+        .component-list {
+            list-style: none;
+        }
+
+        .component-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+
+        .component-list li:last-child {
+            border-bottom: none;
+        }
+
+        .component-list li.innovation {
+            color: #8B5CF6;
+            font-weight: 600;
+        }
+
+        .component-list li.innovation::before {
+            content: "🟣 ";
+            margin-right: 8px;
+        }
+
+        .component-list li::before {
+            content: "• ";
+            margin-right: 8px;
+            color: #6B7280;
+        }
+
+        .tech-stack {
+            background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .tech-stack h2 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .tech-category {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .tech-category h3 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #F59E0B;
+        }
+
+        .tech-list {
+            list-style: none;
+        }
+
+        .tech-list li {
+            padding: 5px 0;
+            color: #e5e7eb;
+        }
+
+        .tech-list li::before {
+            content: "▸ ";
+            color: #10B981;
+            margin-right: 8px;
+        }
+
+        .legend {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .legend h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #1f2937;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid #e5e7eb;
+        }
+
+        .legend-item span {
+            color: #1f2937;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 12px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .color-blue { background: #3B82F6; }
+        .color-green { background: #10B981; }
+        .color-orange { background: #F59E0B; }
+        .color-red { background: #EF4444; }
+        .color-purple { background: #8B5CF6; }
+        .color-gray { background: #6B7280; }
+
+        @media (max-width: 768px) {
+            .workflow-stages {
+                flex-direction: column;
+            }
+            
+            .innovation-boxes {
+                flex-direction: column;
+            }
+            
+            .components-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tech-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .arrow {
+            position: absolute;
+            top: 50%;
+            right: -10px;
+            transform: translateY(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid #6B7280;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+        }
+
+        .stage:last-child .arrow {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ Benchmark-as-a-Service (BaaS)</h1>
+            <p>Comprehensive AI Model Evaluation Platform Architecture</p>
+        </div>
+
+        <div class="workflow-section">
+            <h2 class="workflow-title">🔄 Main Workflow Stages</h2>
+            
+            <div class="workflow-stages">
+                <div class="stage blue" onclick="showDetails('user-interface')">
+                    <h3>A: User Interface & Configuration</h3>
+                    <p>Dashboard, configuration, model management</p>
+                    <div class="arrow"></div>
+                </div>
+                
+                <div class="stage green" onclick="showDetails('orchestration')">
+                    <h3>B: Benchmark Orchestration</h3>
+                    <p>Task scheduling, resource management</p>
+                    <div class="arrow"></div>
+                </div>
+                
+                <div class="stage orange" onclick="showDetails('registry')">
+                    <h3>C: Model Registry & Management</h3>
+                    <p>Model registration, versioning, metadata</p>
+                    <div class="arrow"></div>
+                </div>
+                
+                <div class="stage red" onclick="showDetails('evaluation')">
+                    <h3>D: Evaluation Engine</h3>
+                    <p>Metric computation, bias detection</p>
+                    <div class="arrow"></div>
+                </div>
+                
+                <div class="stage purple" onclick="showDetails('analytics')">
+                    <h3>E: Results & Analytics</h3>
+                    <p>Performance metrics, insights</p>
+                </div>
+            </div>
+
+            <div class="innovation-boxes">
+                <div class="innovation">Multi-Model Comparison 🟣</div>
+                <div class="innovation">AutoML Integration 🟣</div>
+                <div class="innovation">Model Versioning 🟣</div>
+                <div class="innovation">Real-time Evaluation 🟣</div>
+                <div class="innovation">AI-Powered Insights 🟣</div>
+            </div>
+
+            <div class="supporting-layers">
+                <div class="layer human">
+                    <h3>👥 Human in the Loop & Feedback</h3>
+                    <p>Expert review, validation, continuous improvement</p>
+                </div>
+                
+                <div class="layer platform">
+                    <h3>⚙️ Platform Infrastructure</h3>
+                    <p>API gateway, databases, monitoring, security</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="components-section">
+            <h2 class="components-title">🔧 Key Components & Technologies</h2>
+            <div style="text-align: center; margin-bottom: 30px; padding: 20px; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-radius: 15px; border: 2px solid #0ea5e9;">
+                <h3 style="color: #0c4a6e; margin-bottom: 15px; font-size: 1.3rem;">🔄 Workflow Stage Mapping</h3>
+                <p style="color: #0369a1; font-weight: 500; line-height: 1.6;">
+                    <strong>A</strong> → User Interface & Configuration | 
+                    <strong>B</strong> → Benchmark Orchestration | 
+                    <strong>C</strong> → Model Registry & Management | 
+                    <strong>D</strong> → Evaluation Engine | 
+                    <strong>E</strong> → Results & Analytics | 
+                    <strong>F</strong> → Platform Infrastructure
+                </p>
+            </div>
+            
+            <div class="components-grid">
+                <div class="component-group">
+                    <h3>A: User Interface & Configuration</h3>
+                    <ul class="component-list">
+                        <li>Dashboard & Analytics</li>
+                        <li>Benchmark Configuration</li>
+                        <li>Model Management</li>
+                        <li class="innovation">Real-time Monitoring</li>
+                    </ul>
+                </div>
+
+                <div class="component-group">
+                    <h3>B: Benchmark Orchestration</h3>
+                    <ul class="component-list">
+                        <li>Task Scheduling</li>
+                        <li>Resource Management</li>
+                        <li class="innovation">Execution Pipeline</li>
+                        <li>Error Handling</li>
+                    </ul>
+                </div>
+
+                <div class="component-group">
+                    <h3>C: Model Registry & Management</h3>
+                    <ul class="component-list">
+                        <li>Model Registration</li>
+                        <li class="innovation">Version Control</li>
+                        <li>Metadata Management</li>
+                        <li>Access Control</li>
+                    </ul>
+                </div>
+
+                <div class="component-group">
+                    <h3>D: Evaluation Engine</h3>
+                    <ul class="component-list">
+                        <li>Metric Computation</li>
+                        <li>Performance Analysis</li>
+                        <li class="innovation">Bias Detection</li>
+                        <li class="innovation">Fairness Assessment</li>
+                    </ul>
+                </div>
+
+                <div class="component-group">
+                    <h3>E: Results & Analytics</h3>
+                    <ul class="component-list">
+                        <li>Performance Metrics</li>
+                        <li class="innovation">Comparative Analysis</li>
+                        <li class="innovation">Trend Tracking</li>
+                        <li>Report Generation</li>
+                    </ul>
+                </div>
+
+                <div class="component-group">
+                    <h3>F: Platform Infrastructure</h3>
+                    <ul class="component-list">
+                        <li>API Gateway</li>
+                        <li>Database Management</li>
+                        <li class="innovation">Security & Authentication</li>
+                        <li>Monitoring & Logging</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tech-stack">
+            <h2>🚀 Technology Stack</h2>
+            
+            <div class="tech-grid">
+                <div class="tech-category">
+                    <h3>Backend</h3>
+                    <ul class="tech-list">
+                        <li>FastAPI / Django</li>
+                        <li>PostgreSQL / MongoDB</li>
+                        <li>Redis / RabbitMQ</li>
+                        <li>Celery / RQ</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>Frontend</h3>
+                    <ul class="tech-list">
+                        <li>React / Vue.js</li>
+                        <li>TypeScript</li>
+                        <li>Tailwind CSS</li>
+                        <li>Chart.js / D3.js</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>Infrastructure</h3>
+                    <ul class="tech-list">
+                        <li>Docker / Kubernetes</li>
+                        <li>AWS / GCP / Azure</li>
+                        <li>Prometheus / Grafana</li>
+                        <li>ELK Stack</li>
+                    </ul>
+                </div>
+
+                <div class="tech-category">
+                    <h3>AI/ML</h3>
+                    <ul class="tech-list">
+                        <li>TensorFlow / PyTorch</li>
+                        <li>Scikit-learn</li>
+                        <li>Hugging Face</li>
+                        <li>MLflow</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="legend">
+                <h3>📋 Legend & Color Coding</h3>
+                <div class="legend-grid">
+                    <div class="legend-item">
+                        <div class="legend-color color-blue"></div>
+                        <span><strong>A: User Interface</strong> - Dashboard & Configuration</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color color-green"></div>
+                        <span><strong>B: Orchestration</strong> - Task Management & Scheduling</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color color-orange"></div>
+                        <span><strong>C: Model Management</strong> - Registry & Versioning</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color color-red"></div>
+                        <span><strong>D: Evaluation Engine</strong> - Metrics & Analysis</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color color-purple"></div>
+                        <span><strong>E: Analytics</strong> - Results & Insights</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color color-gray"></div>
+                        <span><strong>F: Platform</strong> - Infrastructure & Security</span>
+                    </div>
+                    <div class="legend-item" style="background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);">
+                        <span style="color: #8B5CF6; font-weight: 700; font-size: 1rem;">🟣 Innovation Component - Advanced Features</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showDetails(stage) {
+            const details = {
+                'user-interface': {
+                    title: 'User Interface & Configuration',
+                    description: 'Provides intuitive interface for benchmark management, model configuration, and real-time monitoring.',
+                    features: ['Dashboard & Analytics', 'Benchmark Configuration', 'Model Management', 'Real-time Monitoring']
+                },
+                'orchestration': {
+                    title: 'Benchmark Orchestration',
+                    description: 'Coordinates and manages benchmark execution across distributed systems with intelligent resource allocation.',
+                    features: ['Task Scheduling', 'Resource Management', 'Execution Pipeline', 'Error Handling']
+                },
+                'registry': {
+                    title: 'Model Registry & Management',
+                    description: 'Centralized model storage, versioning, and metadata management with secure access control.',
+                    features: ['Model Registration', 'Version Control', 'Metadata Management', 'Access Control']
+                },
+                'evaluation': {
+                    title: 'Evaluation Engine',
+                    description: 'Executes comprehensive model evaluations with multiple metrics including bias detection and fairness assessment.',
+                    features: ['Metric Computation', 'Performance Analysis', 'Bias Detection', 'Fairness Assessment']
+                },
+                'analytics': {
+                    title: 'Results & Analytics',
+                    description: 'Comprehensive analysis and insights generation with comparative analysis and trend tracking.',
+                    features: ['Performance Metrics', 'Comparative Analysis', 'Trend Tracking', 'Report Generation']
+                }
+            };
+
+            const stageInfo = details[stage];
+            if (stageInfo) {
+                alert(`${stageInfo.title}\n\n${stageInfo.description}\n\nKey Features:\n${stageInfo.features.map(f => '• ' + f).join('\n')}`);
+            }
+        }
+
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to innovation boxes
+            const innovations = document.querySelectorAll('.innovation');
+            innovations.forEach(box => {
+                box.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.05)';
+                });
+                box.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+
+            // Add click effects to stages
+            const stages = document.querySelectorAll('.stage');
+            stages.forEach(stage => {
+                stage.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-5px)';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
